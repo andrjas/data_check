@@ -4,7 +4,7 @@
 		"dockerfile": "Dockerfile",
 		"args": {
             "UV_VERSION": "latest",
-            "DEBIAN_VERSION": "bookworm"
+            "VERSION": "ubuntu"
         }
 	},
 	"customizations": {

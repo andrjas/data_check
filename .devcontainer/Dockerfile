@@ -1,9 +1,9 @@
 ARG UV_VERSION=latest
-ARG DEBIAN_VERSION=bookworm
+ARG VERSION=ubuntu
 
 FROM ghcr.io/astral-sh/uv:$UV_VERSION AS uv
 
-FROM mcr.microsoft.com/vscode/devcontainers/base:$DEBIAN_VERSION
+FROM mcr.microsoft.com/devcontainers/base:$VERSION
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
