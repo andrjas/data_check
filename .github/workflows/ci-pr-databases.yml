@@ -116,3 +116,18 @@ jobs:
         uses: astral-sh/setup-uv@v5
       - name: Run duckdb int_test
         run: ./scripts/run_int_test.sh duckdb
+  databricks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Run databricks int_test
+        run: ./scripts/run_int_test.sh databricks
+        env:
+          host: ${{ secrets.DATABRICKS_HOST }}
+          access_token: ${{ secrets.DATABRICKS_TOKEN }}
+          http_path: ${{ secrets.DATABRICKS_HTTP_PATH }}
+          catalog: ${{ secrets.DATABRICKS_CATALOG_NAME }}
+          schema: ${{ secrets.DATABRICKS_SCHEMA_NAME }}
