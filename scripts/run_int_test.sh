@@ -40,11 +40,17 @@ elif [[ "$db_type" = "oracledb" ]]; then
     export TNS_ADMIN="/app/network/admin"
 fi
 
-cp -r --update=none example/checks test/int_test/$db_type
-cp -r --update=none example/load_data test/int_test/$db_type
-cp -r --update=none example/run_sql test/int_test/$db_type
-cp -r --update=none example/lookups test/int_test/$db_type
-cp -r --update=none example/fake test/int_test/$db_type
+# Detect if cp supports --update=none or -n
+cp_n="-n"
+if cp --update=none --version >/dev/null 2>&1; then
+    cp_n="--update=none"
+fi
+
+cp -r $cp_n example/checks test/int_test/$db_type
+cp -r $cp_n example/load_data test/int_test/$db_type
+cp -r $cp_n example/run_sql test/int_test/$db_type
+cp -r $cp_n example/lookups test/int_test/$db_type
+cp -r $cp_n example/fake test/int_test/$db_type
 
 cd test/int_test/$db_type
 
