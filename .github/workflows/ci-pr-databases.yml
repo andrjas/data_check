@@ -20,9 +20,9 @@ jobs:
             echo "DB_CONNECTION is empty. Skipping test."
           fi
         env:
-          DB_CONNECTION: ${{ secrets.ORACLE_CONNECTION }}
+          DB_CONNECTION: ${{ vars.ORACLE_CONNECTION }}
           DB_PASSWORD: ${{ secrets.ORACLE_PASSWORD }}
-          DB_USER: ${{ secrets.ORACLE_USER }}
+          DB_USER: ${{ vars.ORACLE_USER }}
           LANG: en_US.utf-8
           NLS_LANG: .utf8
   sqlite:
@@ -126,8 +126,8 @@ jobs:
       - name: Run databricks int_test
         run: ./scripts/run_int_test.sh databricks
         env:
-          host: ${{ secrets.DATABRICKS_HOST }}
+          host: ${{ vars.DATABRICKS_HOST }}
           access_token: ${{ secrets.DATABRICKS_TOKEN }}
-          http_path: ${{ secrets.DATABRICKS_HTTP_PATH }}
-          catalog: ${{ secrets.DATABRICKS_CATALOG_NAME }}
-          schema: ${{ secrets.DATABRICKS_SCHEMA_NAME }}
+          http_path: ${{ vars.DATABRICKS_HTTP_PATH }}
+          catalog: ${{ vars.DATABRICKS_CATALOG_NAME }}
+          schema: ${{ vars.DATABRICKS_SCHEMA_NAME }}
