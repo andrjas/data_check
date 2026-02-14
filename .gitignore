@@ -6,3 +6,19 @@ dist/
 .hypothesis
 example/checks/generated/generate_before_running.csv
 example/checks/generated/huge_date.csv
+
+# Integration test artifacts
+test/int_test/*/checks/generated/
+test/int_test/*/checks/basic/
+test/int_test/*/checks/empty_sets/
+test/int_test/*/checks/excel/
+test/int_test/*/checks/failing/
+test/int_test/*/checks/pipelines/
+test/int_test/*/checks/table_check/
+test/int_test/*/checks/templates/
+test/int_test/*/fake/
+test/int_test/*/load_data/
+test/int_test/*/lookups/
+test/int_test/*/run_sql/
+test/int_test/*/test.db
+test/int_test/*/*.db
