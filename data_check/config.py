@@ -114,6 +114,6 @@ class DataCheckConfig:
 
     @property
     def default_load_mode(self) -> LoadMode:
-        from data_check.sql.load_mode import LoadMode
+        from data_check.sql.load_mode import LoadMode  # noqa: PLC0415
 
         return LoadMode.from_string(self.config.get("default_load_mode", "truncate"))

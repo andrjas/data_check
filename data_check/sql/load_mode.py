@@ -19,7 +19,7 @@ class LoadMode(Enum):
             "append": LoadMode.APPEND,
             "replace": LoadMode.REPLACE,
             "upsert": LoadMode.UPSERT,
-        }.get(mode_name.lower(), None)
+        }.get(mode_name.lower())
 
         if not mode:
             raise DataCheckError(f"unknown load mode: {mode_name}")

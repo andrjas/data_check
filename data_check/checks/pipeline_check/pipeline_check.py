@@ -54,7 +54,7 @@ class PipelineCheck(BaseCheck):
 
     @cached_property
     def pipeline_model(self) -> PipelineModel:
-        from .pipeline_model import PipelineModel
+        from .pipeline_model import PipelineModel  # noqa: PLC0415
 
         return PipelineModel(**self.pipeline_config)
 

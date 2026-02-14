@@ -125,7 +125,7 @@ class TableLoader:
         base_path: Path = Path(),
         load_mode: Union[str, LoadMode, None] = None,
     ):
-        from data_check.sql import Table
+        from data_check.sql import Table  # noqa: PLC0415
 
         deprecated_method_argument(load_mode, mode, LoadMode.DEFAULT)
         mode = self.get_load_mode(load_mode, mode)

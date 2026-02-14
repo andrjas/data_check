@@ -20,8 +20,8 @@ def test_retrieve_name_nested():
 
 
 def test_deprecated_method_argument():
+    arg = "test"
     with pytest.warns(FutureWarning, match=r"arg is deprecated$"):
-        arg = "test"
         deprecation.deprecated_method_argument(arg)
 
 
@@ -31,9 +31,9 @@ def test_deprecated_method_argument_no_warning():
 
 
 def test_deprecated_method_argument_instead_argument():
+    arg = "test"
+    arg2 = None
     with pytest.warns(FutureWarning, match=r"arg is deprecated, use arg2 instead$"):
-        arg = "test"
-        arg2 = None
         deprecation.deprecated_method_argument(arg, arg2)
 
 
@@ -47,16 +47,16 @@ def test_deprecated_method_argument_instead_argument_not_none():
 
 
 def test_deprecated_method_argument_instead_argument_default_value():
+    arg = "test"
+    arg2 = "test2"
     with pytest.warns(FutureWarning, match=r"arg is deprecated, use arg2 instead$"):
-        arg = "test"
-        arg2 = "test2"
         deprecation.deprecated_method_argument(arg, arg2, "test2")
 
 
 def test_deprecated_method_argument_instead_argument_default_value_none():
+    arg = "test"
+    arg2 = None
     with pytest.warns(FutureWarning, match=r"arg is deprecated, use arg2 instead$"):
-        arg = "test"
-        arg2 = None
         deprecation.deprecated_method_argument(arg, arg2, None)
 
 

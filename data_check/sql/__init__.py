@@ -36,7 +36,7 @@ def get_sql(
     or DataCheckSql as fallback.
     """
     dialect = get_dialect_for_connection(connection)
-    from .dialect import (
+    from .dialect import (  # noqa: PLC0415
         DataCheckSqlDatabricks,
         DataCheckSqlDuckDB,
         DataCheckSqlMSSQL,

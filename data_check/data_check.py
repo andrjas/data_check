@@ -214,7 +214,7 @@ class DataCheck:
         base_path: Path = Path(),
         force: bool = False,
     ):
-        from .fake.fake_data import fake_from_config
+        from .fake.fake_data import fake_from_config  # noqa: PLC0415
 
         parameters = [
             {

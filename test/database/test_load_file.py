@@ -72,7 +72,7 @@ def create_test_table_with_datetime(table_name: str, schema: str, dc: DataCheck)
         metadata = MetaData()
         _date_time_type = DateTime
         if dc.sql.dialect == "databricks":
-            from databricks.sqlalchemy import TIMESTAMP  # type: ignore
+            from databricks.sqlalchemy import TIMESTAMP  # type: ignore  # noqa: PLC0415
 
             _date_time_type = TIMESTAMP
         SQLTable(
@@ -143,7 +143,7 @@ def create_test_table_sample(table_name: str, schema: str, dc: DataCheck):
         metadata = MetaData()
         _date_time_type = DateTime
         if dc.sql.dialect == "databricks":
-            from databricks.sqlalchemy import TIMESTAMP
+            from databricks.sqlalchemy import TIMESTAMP  # noqa: PLC0415
 
             _date_time_type = TIMESTAMP
         SQLTable(

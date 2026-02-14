@@ -8,7 +8,7 @@ from data_check.cli.main import cli
 
 def run(command: list[str], workers: Optional[int] = 1) -> Result:
     # ignore unclosed SSLSocket ResourceWarning for Databricks
-    import warnings
+    import warnings  # noqa: PLC0415
 
     warnings.filterwarnings(
         action="ignore", message="unclosed", category=ResourceWarning

@@ -77,7 +77,7 @@ class DataCheckSql:
         Return the database engine for the connection.
         """
         # ignore unclosed SSLSocket ResourceWarning for Databricks
-        import warnings
+        import warnings  # noqa: PLC0415
 
         if extra_params is None:
             extra_params = {}

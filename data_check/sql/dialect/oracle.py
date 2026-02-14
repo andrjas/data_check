@@ -20,8 +20,8 @@ class TableLoaderOracle(TableLoader):
             k: v for k, v in dict(data.dtypes).items() if v in ("float32", "float64")
         }
         if any(float_types) and not table.exists():
-            from sqlalchemy.dialects import oracle
-            from sqlalchemy.sql.sqltypes import Float
+            from sqlalchemy.dialects import oracle  # noqa: PLC0415
+            from sqlalchemy.sql.sqltypes import Float  # noqa: PLC0415
 
             for col_name, dt in float_types.items():
                 # use same precision as in pandas' _sqlalchemy_type
@@ -48,7 +48,7 @@ class DataCheckSqlOracle(DataCheckSql):
         https://docs.sqlalchemy.org/en/20/dialects/oracle.html#example-2-remove-all-bindings-to-clob
         """
         try:
-            from cx_Oracle import CLOB  # type: ignore
+            from cx_Oracle import CLOB  # type: ignore  # noqa: PLC0415
         except ImportError:
             CLOB = None  # noqa: N806
 
