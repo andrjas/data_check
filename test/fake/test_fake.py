@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,11 @@ from data_check.exceptions import TableDoesNotExistsError
 from data_check.fake.fake_config import FakeConfig
 from data_check.file_ops import read_csv
 from data_check.sql.table import Table
+
+
+FAKE_DATA_SOURCE = (
+    Path(__file__).parent.parent.parent / "example/checks/pipelines/fake_data"
+)
 
 
 def create_test_table_db(table_name: str, schema: str, dc: DataCheck):
@@ -111,12 +117,15 @@ def test_fake_config_iterations_wrong_next_strategy(
         fake_config.run_faker(csv)
 
 
-def test_fake_pipeline(dc_serial: DataCheck):
-    check = dc_serial.get_check(Path("checks/pipelines/fake_data"))
+def test_fake_pipeline(dc_serial: DataCheck, tmp_path: Path):
+    fake_data_dir = tmp_path / "fake_data"
+    shutil.copytree(FAKE_DATA_SOURCE, fake_data_dir)
+
+    check = dc_serial.get_check(fake_data_dir)
     assert check
 
-    csv1 = Path("checks/pipelines/fake_data/main.simple_fake_table.csv")
-    csv2 = Path("checks/pipelines/fake_data/main.simple_fake_table_2.csv")
+    csv1 = fake_data_dir / "main.simple_fake_table.csv"
+    csv2 = fake_data_dir / "main.simple_fake_table_2.csv"
 
     result = check.run_test()
 

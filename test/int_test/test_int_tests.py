@@ -45,7 +45,6 @@ def should_pass(command: list[str], workers: Optional[int] = 1):
         "checks/pipelines/date_test",
         "checks/pipelines/leading_zeros",
         "checks/pipelines/table_check",
-        "checks/pipelines/fake_data",
         "checks/pipelines/large_number",
     ],
 )
