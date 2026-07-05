@@ -149,12 +149,18 @@ class TableLoader:
         if file.suffix.lower() == ".csv":
             data = read_csv(
                 csv_file=file,
-                string_columns=column_info.string_column_names,
+                string_columns=column_info.string_column_names
+                + column_info.decimal_column_names,
             )
         elif file.suffix.lower() == ".xlsx":
             data = pd.read_excel(
                 file, sheet_name=0, header=0, engine="openpyxl", dtype="object"
             )
+            for c in column_info.decimal_column_names:
+                if c in data.columns:
+                    data[c] = data[c].apply(
+                        lambda v: str(v) if v is not None and pd.notna(v) else v
+                    )
         else:
             raise Exception(f"file type unsupported: {file.suffix.lower()}")
         return data

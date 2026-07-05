@@ -318,11 +318,9 @@ def test_load_file_date_with_existing_table_replace(
     df = dc_serial.sql.run_query(
         f"select id, data, dat from main.test_date_replace_{file_type}"
     )
-    if dc_serial.sql.dialect == "oracle":
-        # in Oracle this is a date type
-        assert df.dat.dtype == "<M8[ns]"
-    else:
-        assert df.dat.dtype == "datetime64[ns]"
+    # pandas 3.0 defaults to microsecond (instead of nanosecond) datetime64
+    # resolution, so only check that the column is some datetime64 dtype.
+    assert pd.api.types.is_datetime64_any_dtype(df.dat)
 
 
 def test_load_file_decimal_type(dc_serial: DataCheck, file_type: str):
@@ -343,7 +341,7 @@ def test_load_file_decimal_type(dc_serial: DataCheck, file_type: str):
 
 def test_load_file_less_columns_in_file(dc_serial: DataCheck, file_type: str):
     data = pd.DataFrame.from_dict(
-        {"id": [0, 1, 2], "data": ["a", "b", "c"], "decim": [pd.NA, pd.NA, pd.NA]}
+        {"id": [0, 1, 2], "data": ["a", "b", "c"], "decim": [None, None, None]}
     )
     create_test_table_with_decimal(
         f"test_less_columns_in_{file_type}", "main", dc_serial
@@ -361,7 +359,9 @@ def test_load_file_less_columns_in_file(dc_serial: DataCheck, file_type: str):
 
 def test_load_file_more_columns_in_file(dc_serial: DataCheck, file_type: str):
     create_test_table(f"test_more_columns_in_{file_type}", "main", dc_serial)
-    with pytest.raises(DatabaseError):
+    # pandas.DataFrame.to_sql wraps the underlying SQLAlchemy error in its own
+    # DatabaseError since pandas 3.0, instead of letting it propagate as-is.
+    with pytest.raises((DatabaseError, pd.errors.DatabaseError)):
         dc_serial.sql.table_loader.load_table_from_file(
             f"main.test_more_columns_in_{file_type}",
             Path(f"load_data/test_decimals.{file_type}"),

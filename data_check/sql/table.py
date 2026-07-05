@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import decimal
 from dataclasses import dataclass
 from functools import cached_property
 from typing import Any, Optional
@@ -20,6 +21,7 @@ class ColumnInfo:
     date_column_names: list[str]
     string_columns: dict[Any, Any]
     string_column_names: list[str]
+    decimal_column_names: list[str]
 
 
 class Table:
@@ -111,6 +113,28 @@ class Table:
         col_types = self.column_types
         return {k: col_types[k] for k in col_types if col_types[k].python_type is str}
 
+    # Above this precision, pandas may parse a value as a Python int that no
+    # longer fits into a 64-bit integer (SQLite's native bind type), causing
+    # an OverflowError on insert. Small NUMBER/DECIMAL columns (e.g. NUMBER(10)
+    # ids) are unaffected and should keep their normal numeric dtype.
+    _LARGE_DECIMAL_PRECISION = 18
+
+    @cached_property
+    def decimal_column_names(self) -> list[str]:
+        # High-precision (or unbounded) Numeric/Decimal columns need to be read
+        # as strings, as pandas would otherwise parse large numbers as Python
+        # ints, which can overflow the database driver's native integer type
+        # when inserted.
+        col_types = self.column_types
+        result = []
+        for k in col_types:
+            if col_types[k].python_type is not decimal.Decimal:
+                continue
+            precision = getattr(col_types[k], "precision", None)
+            if precision is None or precision > self._LARGE_DECIMAL_PRECISION:
+                result.append(k)
+        return result
+
     @cached_property
     def column_info(self) -> ColumnInfo:
         date_column_names = list(self.date_columns.keys())
@@ -122,5 +146,6 @@ class Table:
             date_column_names=date_column_names,
             string_columns=self.string_columns,
             string_column_names=string_column_names,
+            decimal_column_names=self.decimal_column_names,
         )
         return column_info

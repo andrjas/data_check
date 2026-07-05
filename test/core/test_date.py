@@ -1,8 +1,7 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pandas as pd
 import pytest
-import pytz
 from pandas.testing import assert_frame_equal
 
 from data_check.checks.sql_base_check import SQLBaseCheck
@@ -94,7 +93,7 @@ def test_parse_date_columns_with_datetimes_and_empty_at_end():
 
 
 def test_mixed_tzinfo_datetime():
-    dt1 = datetime(2020, 12, 20, 12, 12, 12, tzinfo=pytz.UTC)
+    dt1 = datetime(2020, 12, 20, 12, 12, 12, tzinfo=UTC)
     dt2 = datetime(2020, 12, 20, 12, 12, 12)
     df1 = pd.DataFrame.from_dict({"a": [1], "d": [dt1]})
     df2 = pd.DataFrame.from_dict({"a": [1], "d": [dt2]})

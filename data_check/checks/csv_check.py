@@ -44,10 +44,13 @@ class CSVCheck(SQLBaseCheck):
         sql_result.replace(r"^$", pd.NA, regex=True, inplace=True)
         # replace empty datetime values with empty string
         sql_result.replace({pd.NaT: pd.NA}, inplace=True)
+        # pandas no longer infers dtypes after replace, so do it explicitly
+        sql_result = sql_result.infer_objects()
 
         expect_result.fillna(value=pd.NA, inplace=True)
         expect_result.replace(r"^$", pd.NA, regex=True, inplace=True)
         expect_result.replace({pd.NaT: pd.NA}, inplace=True)
+        expect_result = expect_result.infer_objects()
 
         try:
             df_merged = SQLBaseCheck.merge_results(sql_result, expect_result)

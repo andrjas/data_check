@@ -37,7 +37,9 @@ class QueryResult:
     def _load_df(self):
         # use coerce_float=True as it is used in pandas by default
         frame = pd.DataFrame.from_records(
-            self.data, columns=self.columns, coerce_float=True
+            self.data,  # type: ignore[arg-type]
+            columns=self.columns,
+            coerce_float=True,
         )
         date_cols, df = parse_date_columns(frame)
         self._date_columns = date_cols

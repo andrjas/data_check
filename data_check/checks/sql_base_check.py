@@ -72,12 +72,15 @@ class SQLBaseCheck(BaseCheck):
                 df_1_types = {type(el) for el in df_1[o_col].array}
                 df_2_types = {type(el) for el in df_2[o_col].array}
                 both_types = df_1_types.union(df_2_types)
-                if both_types in (
-                    {str, int},
-                    {str, float},
-                    {str, int, float},
-                ):
-                    # convert only if str is mixed with a numeric type
+                is_numeric_or_str = all(
+                    t is str or issubclass(t, (int, float, np.integer, np.floating))
+                    for t in both_types
+                )
+                if len(both_types) > 1 and is_numeric_or_str:
+                    # convert if the columns mix str with a numeric type, or mix
+                    # different numeric types (e.g. a float column compared against
+                    # an object column of Python ints, which would otherwise be
+                    # compared at full precision instead of float precision)
                     df_1[o_col], df_2[o_col] = SQLBaseCheck.convert_dtypes(
                         df_1[o_col], df_2[o_col]
                     )
@@ -101,8 +104,12 @@ class SQLBaseCheck(BaseCheck):
     @staticmethod
     def convert_mixed_tzinfo_columns(df_1: pd.DataFrame, df_2: pd.DataFrame):
         """Remove timezone information from datetime columns."""
-        datetime_columns = set(df_1.columns[df_1.dtypes == "datetime64[ns]"])
-        datetime_columns.update(set(df_2.columns[df_2.dtypes == "datetime64[ns]"]))
+        datetime_columns = set(
+            df_1.columns[df_1.dtypes.apply(pd.api.types.is_datetime64_any_dtype)]
+        )
+        datetime_columns.update(
+            set(df_2.columns[df_2.dtypes.apply(pd.api.types.is_datetime64_any_dtype)])
+        )
         for dt_col in datetime_columns:
             if dt_col in df_1.columns and dt_col in df_2.columns:
                 with suppress(AttributeError):
