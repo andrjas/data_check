@@ -34,7 +34,7 @@ Other databases supported by [SQLAlchemy](https://docs.sqlalchemy.org/en/20/dial
 
 ## Quickstart
 
-You need Python 3.11 or above to run data_check (supported through Python 3.15). The easiest way to install data_check is via [pipx](https://github.com/pipxproject/pipx):
+You need Python 3.11 or above to run data_check (supported through Python 3.14). The easiest way to install data_check is via [pipx](https://github.com/pipxproject/pipx):
 
 `pipx install data-check`
 
