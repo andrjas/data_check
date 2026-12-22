@@ -3,7 +3,7 @@ name = "data_check"
 version = "0.20.0"
 description = "simple data validation"
 authors = [{ name = "Andreas Rjasanow", email = "andrjas@gmail.com" }]
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.11,<3.16"
 readme = "README.md"
 license = "MIT"
 keywords = [
