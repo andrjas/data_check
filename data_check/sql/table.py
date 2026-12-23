@@ -24,6 +24,14 @@ class ColumnInfo:
     decimal_column_names: list[str]
 
 
+def _python_type(column_type):
+    """Return the Python type when the dialect provides one."""
+    try:
+        return column_type.python_type
+    except NotImplementedError:
+        return None
+
+
 class Table:
     def __init__(self, sql: DataCheckSql, name: str, schema: str | None = None):
         self.sql = sql
@@ -105,13 +113,13 @@ class Table:
         return {
             k: col_types[k]
             for k in col_types
-            if col_types[k].python_type in date_column_types
+            if _python_type(col_types[k]) in date_column_types
         }
 
     @cached_property
     def string_columns(self):
         col_types = self.column_types
-        return {k: col_types[k] for k in col_types if col_types[k].python_type is str}
+        return {k: col_types[k] for k in col_types if _python_type(col_types[k]) is str}
 
     # Above this precision, pandas may parse a value as a Python int that no
     # longer fits into a 64-bit integer (SQLite's native bind type), causing
@@ -128,7 +136,7 @@ class Table:
         col_types = self.column_types
         result = []
         for k in col_types:
-            if col_types[k].python_type is not decimal.Decimal:
+            if _python_type(col_types[k]) is not decimal.Decimal:
                 continue
             precision = getattr(col_types[k], "precision", None)
             if precision is None or precision > self._LARGE_DECIMAL_PRECISION:
