@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from typing import Union
 
 from sqlalchemy import Row
 
@@ -13,7 +12,7 @@ class DataCheckSqlDatabricks(DataCheckSql):
 
     def prepare_result(
         self, res: Sequence[Row], columns: list[str]
-    ) -> Union[bool, Sequence[Row]]:
+    ) -> bool | Sequence[Row]:
         # Databricks returns an empty list and a single column 'Result'
         # if the query is a DML/DDL. That's why we convert it to True
         # in this case to indicate successful execution.

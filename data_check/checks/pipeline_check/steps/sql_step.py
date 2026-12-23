@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Union
 
 from pydantic import model_validator
 
@@ -13,11 +12,11 @@ from .step import Step, StrOrPathList
 class SqlStep(Step):
     query_or_files: StrOrPathList = ""
     query: str = ""
-    output: Union[str, Path] = ""
+    output: str | Path = ""
     print_query: bool = True
     files: StrOrPathList = ""
     file: StrOrPathList = ""
-    write_check: Union[str, Path] = ""
+    write_check: str | Path = ""
 
     @model_validator(mode="before")
     @classmethod

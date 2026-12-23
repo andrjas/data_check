@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import click
 import colorama
@@ -21,16 +20,16 @@ from .sql import sql
 @click.group(cls=DefaultGroup, default="run", default_if_no_args=True)
 @common_options
 @click.pass_context
-def cli(  # noqa: PLR0913
+def cli(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str = "",
     workers: int = DataCheckConfig.parallel_workers,
     use_process: bool = DataCheckConfig.use_process,
-    config: Union[str, Path] = DataCheckConfig.config_path,
+    config: str | Path = DataCheckConfig.config_path,
     verbose: bool = False,
     traceback: bool = False,
     quiet: bool = False,
-    log: Optional[Union[str, Path]] = None,
+    log: str | Path | None = None,
 ):
     colorama.init()
     init_common(

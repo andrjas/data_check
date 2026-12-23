@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import datetime
 import numbers
-from typing import TYPE_CHECKING, Any, Callable, Optional, Union
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
@@ -14,12 +15,12 @@ def date_dec(x: datetime.date):
     return x - datetime.timedelta(days=1)
 
 
-def number_dec(x: Union[int, float]):
+def number_dec(x: int | float):
     return x - 1
 
 
 def dec(column: ColumnConfig, data: pd.DataFrame):
-    apply_func: Optional[Callable[..., Any]] = None
+    apply_func: Callable[..., Any] | None = None
     if column.python_type in (datetime.date, datetime.datetime):
         apply_func = date_dec
     elif issubclass(column.python_type, numbers.Number):

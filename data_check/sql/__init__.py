@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy.engine.url import make_url
 from sqlalchemy.exc import ArgumentError
@@ -28,9 +28,9 @@ def get_dialect_for_connection(connection: str) -> str:
 
 def get_sql(
     connection: str,
-    runner: Optional[DataCheckRunner] = None,
-    output: Optional[DataCheckOutput] = None,
-    config: Optional[DataCheckConfig] = None,
+    runner: DataCheckRunner | None = None,
+    output: DataCheckOutput | None = None,
+    config: DataCheckConfig | None = None,
 ) -> DataCheckSql:
     """Returns a specialized dialect for the given connection
     or DataCheckSql as fallback.

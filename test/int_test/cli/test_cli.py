@@ -2,7 +2,6 @@ import shutil
 import warnings
 from os import linesep, sep
 from pathlib import Path
-from typing import Optional
 
 from click.testing import CliRunner, Result
 
@@ -11,7 +10,7 @@ from data_check.cli.main import cli
 FAILED_EXIT_CODE = 2
 
 
-def run(command: list[str], workers: Optional[int] = 1) -> Result:
+def run(command: list[str], workers: int | None = 1) -> Result:
     runner = CliRunner()
     workers_cmd = [] if not workers else ["-n", str(workers)]
     result = runner.invoke(cli, command + workers_cmd)
@@ -28,7 +27,7 @@ def write_dc_config(path: Path):
     )
 
 
-def run_check(command: list[str], workers: Optional[int] = 1):
+def run_check(command: list[str], workers: int | None = 1):
     return run([*command, "checks/basic/simple_string.sql"], workers=workers)
 
 

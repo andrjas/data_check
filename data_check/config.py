@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from data_check.sql.load_mode import LoadMode
@@ -24,10 +24,10 @@ class DataCheckConfig:
     wait_timeout = 5
     wait_retry = 1
 
-    def __init__(self, config_path: Optional[Path] = None) -> None:
+    def __init__(self, config_path: Path | None = None) -> None:
         self.config: dict[str, Any] = {}
-        self.connection: Optional[str] = None
-        self.connection_name: Optional[str] = None
+        self.connection: str | None = None
+        self.connection_name: str | None = None
 
         if config_path is not None:
             self.config_path = config_path
@@ -37,7 +37,7 @@ class DataCheckConfig:
 
         self.generate_mode = False
         self.force = False
-        self.log_path: Optional[Path] = None
+        self.log_path: Path | None = None
 
     @property
     def print_overall_result(self):

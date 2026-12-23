@@ -1,6 +1,5 @@
 import subprocess
 from pathlib import Path
-from typing import Union
 
 from pydantic import field_validator
 
@@ -11,7 +10,7 @@ from .step import Step
 
 
 class CmdStep(Step):
-    commands: Union[str, list[str]]
+    commands: str | list[str]
     print: bool = True
 
     @field_validator("commands")

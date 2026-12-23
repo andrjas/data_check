@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Optional, Union, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import pandas as pd
 from sqlalchemy.engine import Connection
@@ -49,7 +49,7 @@ class TableLoader:
 
     def prepare_dtypes(
         self, data: pd.DataFrame, table: Table, dtype
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         _ = data
         _ = table
         if not dtype:
@@ -121,9 +121,9 @@ class TableLoader:
         self,
         table: str,
         file: Path,
-        mode: Union[str, LoadMode] = LoadMode.DEFAULT,
+        mode: str | LoadMode = LoadMode.DEFAULT,
         base_path: Path = Path(),
-        load_mode: Union[str, LoadMode, None] = None,
+        load_mode: str | LoadMode | None = None,
     ):
         from data_check.sql import Table  # noqa: PLC0415
 
@@ -168,9 +168,9 @@ class TableLoader:
     def load_tables_from_files(
         self,
         files: list[Path],
-        mode: Union[str, LoadMode] = LoadMode.DEFAULT,
+        mode: str | LoadMode = LoadMode.DEFAULT,
         base_path: Path = Path(),
-        load_mode: Union[str, LoadMode, None] = None,
+        load_mode: str | LoadMode | None = None,
     ):
         deprecated_method_argument(load_mode, mode, LoadMode.DEFAULT)
         mode = self.get_load_mode(load_mode, mode)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, Union, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from data_check.result import ResultType
 
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 DATA_CHECK_PIPELINE_FILE = "data_check_pipeline.yml"
 
-StrOrPathList = Union[str, list[str], Path, list[Path]]
+StrOrPathList = str | list[str] | Path | list[Path]
 
 
 class PipelineCheck(BaseCheck):
@@ -26,7 +26,7 @@ class PipelineCheck(BaseCheck):
         if check_path.name == DATA_CHECK_PIPELINE_FILE:
             check_path = check_path.parent
         super().__init__(data_check, check_path)
-        self._pipeline_config: Optional[dict] = None
+        self._pipeline_config: dict | None = None
 
     @staticmethod
     def is_check_path(path: Path) -> bool:

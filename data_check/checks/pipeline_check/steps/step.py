@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Union, cast
+from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from ..pipeline_check import PipelineCheck
 
-StrOrPathList = Union[str, list[Any], Path, list[Path]]
+StrOrPathList = str | list[Any] | Path | list[Path]
 
 
 class Step(BaseModel):
@@ -47,7 +47,7 @@ class Step(BaseModel):
         return cast(list[Path], v)
 
     @staticmethod
-    def as_path(v: Union[str, Path]) -> Path:
+    def as_path(v: str | Path) -> Path:
         assert isinstance(v, Path)
         return cast(Path, v)
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Union, cast
+from typing import TYPE_CHECKING, cast
 
 from data_check.sql.query_result import QueryResult
 
@@ -28,7 +28,7 @@ class TableCheck(SQLBaseCheck):
             and not path.with_suffix(".sql").exists()
         )
 
-    def get_check_instance(self) -> Union[CSVCheck, ExcelCheck]:
+    def get_check_instance(self) -> CSVCheck | ExcelCheck:
         if self.check_path.suffix.lower() == ".csv":
             return CSVCheck(self.data_check, self.check_path_sql)
         elif self.check_path.suffix.lower() == ".xlsx":
@@ -36,7 +36,7 @@ class TableCheck(SQLBaseCheck):
         else:
             raise Exception(f"unsupported table check file: {self.check_path}")
 
-    def get_sql_result(self) -> Union[DataCheckResult, QueryResult]:
+    def get_sql_result(self) -> DataCheckResult | QueryResult:
         expect_result = self.check_instance.read_expect_file(
             self.check_instance.get_expect_file(self.check_path_sql), string_columns=[]
         )

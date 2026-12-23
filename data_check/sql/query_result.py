@@ -1,4 +1,4 @@
-from typing import Optional, cast
+from typing import cast
 
 import pandas as pd
 from pandas.api.types import is_string_dtype
@@ -9,11 +9,11 @@ from ..date import parse_date_columns
 
 
 class QueryResult:
-    def __init__(self, query: str, result: Optional[CursorResult]):
+    def __init__(self, query: str, result: CursorResult | None):
         self.query = query
         self.data: list[Row] = []
         self.columns: list[str] = []
-        self._df: Optional[pd.DataFrame] = None
+        self._df: pd.DataFrame | None = None
         self._date_columns: list[str] = []
 
         if result is not None:

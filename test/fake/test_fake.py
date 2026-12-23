@@ -11,7 +11,6 @@ from data_check.fake.fake_config import FakeConfig
 from data_check.file_ops import read_csv
 from data_check.sql.table import Table
 
-
 FAKE_DATA_SOURCE = (
     Path(__file__).parent.parent.parent / "example/checks/pipelines/fake_data"
 )

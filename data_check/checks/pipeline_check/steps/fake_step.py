@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Union
 
 from pydantic import field_validator
 
@@ -9,7 +8,7 @@ from .step import Step, StrOrPathList
 
 class FakeStep(Step):
     configs: StrOrPathList
-    output: Union[str, Path] = Path()
+    output: str | Path = Path()
     force: bool = False
 
     @field_validator("configs")

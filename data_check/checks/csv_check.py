@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional, Union, cast
+from typing import TYPE_CHECKING, cast
 
 import pandas as pd
 
@@ -17,9 +17,9 @@ if TYPE_CHECKING:
 @dataclass
 class CSVCheckResult:
     result_type: ResultType
-    diff: Optional[pd.DataFrame] = None
-    merged: Optional[pd.DataFrame] = None
-    exception: Optional[Exception] = None
+    diff: pd.DataFrame | None = None
+    merged: pd.DataFrame | None = None
+    exception: Exception | None = None
 
 
 class CSVCheck(SQLBaseCheck):
@@ -70,7 +70,7 @@ class CSVCheck(SQLBaseCheck):
 
     def read_expect_file(
         self, expect_file: Path, string_columns: list[str]
-    ) -> Union[DataCheckResult, pd.DataFrame]:
+    ) -> DataCheckResult | pd.DataFrame:
         try:
             expect_result = read_csv(
                 expect_file,

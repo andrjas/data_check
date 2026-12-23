@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from data_check.checks.base_check import BaseCheck
@@ -19,14 +19,14 @@ class ValidationError(Exception):
     Wraps errors that occur during validation.
     """
 
-    check: Optional[BaseCheck] = None
-    original_exception: Optional[Exception] = None
+    check: BaseCheck | None = None
+    original_exception: Exception | None = None
 
     def __init__(
         self,
         msg: str,
-        check: Optional[BaseCheck] = None,
-        original_exception: Optional[Exception] = None,
+        check: BaseCheck | None = None,
+        original_exception: Exception | None = None,
     ):
         super().__init__(msg)
         self.check = check

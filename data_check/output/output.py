@@ -1,7 +1,7 @@
-import sys
 import traceback
+from collections.abc import Callable
 from pathlib import Path
-from typing import IO, Any, Callable, Optional, Union
+from typing import IO, Any
 
 import pandas as pd
 from colorama import Fore, Style
@@ -23,9 +23,9 @@ class DataCheckOutput:
         self.print_diffed = False
         self.quiet = False
         self.handler = OutputHandler(self.quiet)
-        self.log_path: Optional[Path] = None
+        self.log_path: Path | None = None
 
-    def configure_output(  # noqa: PLR0913
+    def configure_output(  # noqa: PLR0913, PLR0917
         self,
         verbose: bool,
         traceback: bool,
@@ -33,8 +33,8 @@ class DataCheckOutput:
         print_format: str = "pandas",
         print_diffed: bool = False,
         quiet: bool = False,
-        log_path: Optional[Path] = None,
-        printer: Optional[Callable[[Optional[Any]], None]] = None,
+        log_path: Path | None = None,
+        printer: Callable[[Any | None], None] | None = None,
     ):
         self.verbose = verbose
         self.traceback = traceback
@@ -51,9 +51,9 @@ class DataCheckOutput:
 
     def configure_print(
         self,
-        print_failed: Optional[bool] = None,
-        print_format: Optional[str] = None,
-        print_diffed: Optional[bool] = None,
+        print_failed: bool | None = None,
+        print_format: str | None = None,
+        print_diffed: bool | None = None,
     ):
         if print_failed is not None:
             self.print_failed = print_failed
@@ -64,8 +64,7 @@ class DataCheckOutput:
 
     @staticmethod
     def format_exception(exc: Exception):
-        if sys.version_info >= (3, 10):
-            return traceback.format_exception(exc)
+        return traceback.format_exception(exc)
         return traceback.format_exception(
             value=exc, tb=exc.__traceback__, etype=Exception
         )
@@ -107,7 +106,7 @@ class DataCheckOutput:
             f"{self.str_fail('failed')}, {warnings} {self.str_warn('warnings')}"
         )
 
-    def _get_df(self, result: Union[DataCheckResult, pd.DataFrame]) -> pd.DataFrame:
+    def _get_df(self, result: DataCheckResult | pd.DataFrame) -> pd.DataFrame:
         if isinstance(result, pd.DataFrame):
             return result
         else:
@@ -118,7 +117,7 @@ class DataCheckOutput:
             return pd.DataFrame()
 
     def prepare_pprint_df(
-        self, result: Union[DataCheckResult, pd.DataFrame]
+        self, result: DataCheckResult | pd.DataFrame
     ) -> pd.DataFrame:
         df = self._get_df(result)
         if self.print_diffed and isinstance(result, DataCheckResult):
@@ -132,7 +131,7 @@ class DataCheckOutput:
             df = df.drop(["_merge"], axis=1)
         return df.sort_values(by=list(df.columns), axis=0)
 
-    def pprint_result(self, result: Union[DataCheckResult, pd.DataFrame]) -> str:
+    def pprint_result(self, result: DataCheckResult | pd.DataFrame) -> str:
         """
         Prints a DataFrame with diff information and returns it as a string.
         """
@@ -173,9 +172,9 @@ class DataCheckOutput:
         self,
         result_type: ResultType,
         source: Path,
-        result: Union[pd.DataFrame, list[tuple[str, pd.DataFrame]], None] = None,
-        exception: Optional[Exception] = None,
-        full_result: Optional[pd.DataFrame] = None,
+        result: pd.DataFrame | list[tuple[str, pd.DataFrame]] | None = None,
+        exception: Exception | None = None,
+        full_result: pd.DataFrame | None = None,
     ) -> DataCheckResult:
         passed = DataCheckResult.result_type_passed(result_type)
         # always print path relative to where data_check is started

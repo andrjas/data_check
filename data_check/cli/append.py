@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import click
 
@@ -18,18 +17,18 @@ from .load import load_cmd
 )
 @click.argument("files", nargs=-1, type=click.Path())
 @click.pass_context
-def append(  # noqa: PLR0913
+def append(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str = "",
     workers: int = DataCheckConfig.parallel_workers,
     use_process: bool = DataCheckConfig.use_process,
-    config: Union[str, Path] = DataCheckConfig.config_path,
+    config: str | Path = DataCheckConfig.config_path,
     verbose: bool = False,
     traceback: bool = False,
     quiet: bool = False,
-    log: Optional[Union[str, Path]] = None,
-    table: Optional[str] = None,
-    files: Optional[list[Union[str, Path]]] = None,
+    log: str | Path | None = None,
+    table: str | None = None,
+    files: list[str | Path] | None = None,
 ):
     """Append data from files into tables."""
     if files is None:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from contextlib import suppress
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, model_validator
 
@@ -65,7 +65,7 @@ AnnotatedStep = Annotated[Step, BeforeValidator(concrete_step)]
 
 class PipelineModel(BaseModel):
     steps: list[AnnotatedStep] = []
-    current_step: Optional[Step] = None
+    current_step: Step | None = None
 
     _pipeline_check: PipelineCheck
 
@@ -109,7 +109,7 @@ class PipelineModel(BaseModel):
                 yield step
 
     @property
-    def next_step(self) -> Optional[Step]:
+    def next_step(self) -> Step | None:
         for step in self.steps:
             if not step.has_run:
                 return step

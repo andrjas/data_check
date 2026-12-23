@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import click
 
@@ -19,17 +18,17 @@ from .common import common_options
 )
 @click.argument("path", nargs=1, type=click.Path())
 @click.pass_context
-def init(  # noqa: PLR0913
+def init(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
-    path: Union[str, Path],
+    path: str | Path,
     connection: str = "",
     workers: int = DataCheckConfig.parallel_workers,
     use_process: bool = DataCheckConfig.use_process,
-    config: Union[str, Path] = DataCheckConfig.config_path,
+    config: str | Path = DataCheckConfig.config_path,
     verbose: bool = False,
     traceback: bool = False,
     quiet: bool = False,
-    log: Optional[Union[str, Path]] = None,
+    log: str | Path | None = None,
     pipeline: bool = False,
 ):
     "Create a data_check project or pipeline."

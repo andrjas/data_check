@@ -1,8 +1,9 @@
 import datetime
 import decimal
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Optional
+from typing import Any
 
 from faker import Faker
 
@@ -20,7 +21,7 @@ class ColumnConfig:
     values: list[Any] = field(default_factory=list)
     sql_type: Any = None
     python_type: Any = None
-    fake_method: Optional[Callable[..., Any]] = None
+    fake_method: Callable[..., Any] | None = None
     is_unique: bool = False
     unique_data: list = field(default_factory=list)
     add_values: list[Any] = field(default_factory=list)

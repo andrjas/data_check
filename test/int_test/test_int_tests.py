@@ -1,4 +1,3 @@
-from typing import Optional
 
 import pytest
 from click.testing import CliRunner, Result
@@ -6,7 +5,7 @@ from click.testing import CliRunner, Result
 from data_check.cli.main import cli
 
 
-def run(command: list[str], workers: Optional[int] = 1) -> Result:
+def run(command: list[str], workers: int | None = 1) -> Result:
     # ignore unclosed SSLSocket ResourceWarning for Databricks
     import warnings  # noqa: PLC0415
 
@@ -30,7 +29,7 @@ def assert_failed(result: Result):
     assert ": FAILED" in result.output
 
 
-def should_pass(command: list[str], workers: Optional[int] = 1):
+def should_pass(command: list[str], workers: int | None = 1):
     res = run(command=command, workers=workers)
     assert_passed(res)
 

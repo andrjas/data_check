@@ -1,11 +1,11 @@
-from typing import Any, Optional
+from typing import Any
 
 from ..pipeline_check import PipelineCheck
 from .step import Step
 
 
 class BreakpointStep(Step):
-    args: Optional[Any] = None
+    args: Any | None = None
     result: bool = True
 
     _pipeline_check: PipelineCheck

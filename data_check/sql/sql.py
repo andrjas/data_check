@@ -4,7 +4,7 @@ from functools import cached_property
 from os import path
 from pathlib import Path
 from time import sleep, time
-from typing import Any, Optional, Union, cast
+from typing import Any, cast
 
 import pandas as pd
 from sqlalchemy import create_engine, inspect
@@ -32,13 +32,13 @@ class DataCheckSql:
     def __init__(
         self,
         connection: str,
-        runner: Optional[DataCheckRunner] = None,
-        output: Optional[DataCheckOutput] = None,
-        config: Optional[DataCheckConfig] = None,
+        runner: DataCheckRunner | None = None,
+        output: DataCheckOutput | None = None,
+        config: DataCheckConfig | None = None,
     ) -> None:
         self.connection = connection
-        self.__connection: Optional[Connection] = None
-        self.__engine: Optional[Engine] = None
+        self.__connection: Connection | None = None
+        self.__engine: Engine | None = None
 
         if output is None:
             output = DataCheckOutput()
@@ -72,7 +72,7 @@ class DataCheckSql:
         # Cannot pickle otherwise.
         return self.runner.workers == 1
 
-    def get_engine(self, extra_params: Optional[dict[str, Any]] = None) -> Engine:
+    def get_engine(self, extra_params: dict[str, Any] | None = None) -> Engine:
         """
         Return the database engine for the connection.
         """
@@ -127,7 +127,7 @@ class DataCheckSql:
         return self.get_engine().dialect.name
 
     def run_query(
-        self, query: str, params: Optional[dict[str, Any]] = None
+        self, query: str, params: dict[str, Any] | None = None
     ) -> pd.DataFrame:
         """
         Run a query on the database and return a Pandas DataFrame with the result.
@@ -148,7 +148,7 @@ class DataCheckSql:
         return sql
 
     def run_query_with_result(
-        self, query: str, params: Optional[dict[str, Any]] = None
+        self, query: str, params: dict[str, Any] | None = None
     ) -> QueryResult:
         if params is None:
             params = {}
@@ -201,11 +201,11 @@ class DataCheckSql:
     def run_sql(
         self,
         query: str,
-        output: Union[str, Path] = "",
-        params: Optional[dict[str, Any]] = None,
+        output: str | Path = "",
+        params: dict[str, Any] | None = None,
         base_path: Path = Path(),
         sort_output: bool = False,
-    ) -> Union[bool, Sequence[Row]]:
+    ) -> bool | Sequence[Row]:
         """
         Runs a SQL statement. If it is a query, a list of the rows is returned,
         otherwise a boolean is returned indicating success or failure of the statement.
@@ -239,7 +239,7 @@ class DataCheckSql:
 
     def prepare_result(
         self, res: Sequence[Row], columns: list[str]
-    ) -> Union[bool, Sequence[Row]]:
+    ) -> bool | Sequence[Row]:
         """This hook is for dialect specific handling of results."""
         return res
 

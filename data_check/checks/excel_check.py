@@ -1,6 +1,6 @@
 from contextlib import suppress
 from pathlib import Path
-from typing import Union, cast
+from typing import cast
 
 import pandas as pd
 
@@ -29,7 +29,7 @@ class ExcelCheck(CSVCheck):
 
     def read_expect_file(
         self, expect_file: Path, string_columns: list[str]
-    ) -> Union[DataCheckResult, pd.DataFrame]:
+    ) -> DataCheckResult | pd.DataFrame:
         try:
             expect_result: pd.DataFrame = pd.read_excel(
                 cast(str, expect_file),

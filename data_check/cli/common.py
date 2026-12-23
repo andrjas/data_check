@@ -1,7 +1,8 @@
 import sys
+from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any, Callable, Optional, Union, cast
+from typing import Any, cast
 
 import click
 
@@ -69,16 +70,16 @@ def common_options(function: Callable[..., Any]) -> Callable[..., Any]:
     return function
 
 
-def init_common(  # noqa: PLR0913
+def init_common(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str = DEFAULT_VALUES["connection"],
     workers: int = DEFAULT_VALUES["workers"],
     use_process: bool = DEFAULT_VALUES["use_process"],
-    config: Union[str, Path] = DEFAULT_VALUES["config"],
+    config: str | Path = DEFAULT_VALUES["config"],
     verbose: bool = DEFAULT_VALUES["verbose"],
     traceback: bool = DEFAULT_VALUES["traceback"],
     quiet: bool = DEFAULT_VALUES["quiet"],
-    log: Optional[Union[str, Path]] = DEFAULT_VALUES["log"],
+    log: str | Path | None = DEFAULT_VALUES["log"],
 ):
     ctx.ensure_object(dict)
 
@@ -125,16 +126,16 @@ def get_value(ctx: click.Context, obj: str) -> Any:
     return ctx.obj.get(obj, DEFAULT_VALUES[obj])
 
 
-def get_data_check(  # noqa: PLR0913
+def get_data_check(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str,
     workers: int,
     use_process: bool,
-    config: Union[str, Path],
+    config: str | Path,
     verbose: bool,
     traceback: bool,
     quiet: bool,
-    log: Optional[Union[str, Path]],
+    log: str | Path | None,
 ) -> DataCheck:
     init_common(
         ctx=ctx,

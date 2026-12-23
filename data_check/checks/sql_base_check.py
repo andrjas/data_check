@@ -1,6 +1,6 @@
 from contextlib import suppress
 from pathlib import Path
-from typing import Union, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -17,10 +17,10 @@ class SQLBaseCheck(BaseCheck):
     Base class for others, not really a check in itself.
     """
 
-    def get_sql_result(self) -> Union[DataCheckResult, QueryResult]:
+    def get_sql_result(self) -> DataCheckResult | QueryResult:
         return self.read_sql_file(sql_file=self.check_path)
 
-    def read_sql_file(self, sql_file: Path) -> Union[DataCheckResult, QueryResult]:
+    def read_sql_file(self, sql_file: Path) -> DataCheckResult | QueryResult:
         try:
             query = read_sql_file(
                 sql_file=sql_file, template_data=self.data_check.template_data

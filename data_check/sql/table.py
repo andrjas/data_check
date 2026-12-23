@@ -4,7 +4,7 @@ import datetime
 import decimal
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import MetaData, text
 from sqlalchemy import Table as SQLTable
@@ -25,7 +25,7 @@ class ColumnInfo:
 
 
 class Table:
-    def __init__(self, sql: DataCheckSql, name: str, schema: Optional[str] = None):
+    def __init__(self, sql: DataCheckSql, name: str, schema: str | None = None):
         self.sql = sql
         self.name = name
         self.schema = schema

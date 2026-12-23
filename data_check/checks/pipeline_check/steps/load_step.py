@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Union
 
 from pydantic import model_validator
 
@@ -14,10 +13,10 @@ from .step import Step, StrOrPathList
 class LoadStep(Step):
     files: StrOrPathList = []  # noqa: RUF012
     table: str = ""
-    file: Union[str, Path] = ""
-    mode: Union[str, LoadMode] = LoadMode.DEFAULT
+    file: str | Path = ""
+    mode: str | LoadMode = LoadMode.DEFAULT
 
-    load_mode: Union[str, LoadMode, None] = None
+    load_mode: str | LoadMode | None = None
 
     @model_validator(mode="before")
     @classmethod

@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import click
 
@@ -34,21 +33,21 @@ from .common import common_options, get_data_check
 )
 @click.argument("files", nargs=-1, type=click.Path())
 @click.pass_context
-def run(  # noqa: PLR0913
+def run(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str = "",
     workers: int = DataCheckConfig.parallel_workers,
     use_process: bool = DataCheckConfig.use_process,
-    config: Union[str, Path] = DataCheckConfig.config_path,
+    config: str | Path = DataCheckConfig.config_path,
     verbose: bool = False,
     traceback: bool = False,
     quiet: bool = False,
-    log: Optional[Union[str, Path]] = None,
+    log: str | Path | None = None,
     print_failed: bool = False,
     print_format: str = DataCheckConfig.default_print_format,
     print_json: bool = False,
     print_diffed: bool = False,
-    files: Optional[list[Union[str, Path]]] = None,
+    files: list[str | Path] | None = None,
 ):
     """Run checks (default command)."""
     if files is None:

@@ -1,6 +1,6 @@
 from functools import partial
 from pathlib import Path
-from typing import Any, Optional, Union, cast
+from typing import Any, cast
 
 from data_check.checks.base_check import BaseCheck
 
@@ -28,7 +28,7 @@ class DataCheck:
     Main class for data_check.
     """
 
-    def __init__(self, config: Optional[DataCheckConfig] = None):
+    def __init__(self, config: DataCheckConfig | None = None):
         if config is None:
             config = DataCheckConfig()
         self.config = config
@@ -72,8 +72,8 @@ class DataCheck:
             return DataCheckGenerator(self, check_path, check)
         return check
 
-    def get_check(self, check_path: Path) -> Optional[BaseCheck]:
-        check: Optional[BaseCheck] = None
+    def get_check(self, check_path: Path) -> BaseCheck | None:
+        check: BaseCheck | None = None
         if PathNotExists.is_check_path(check_path):
             check = PathNotExists(self, check_path)
         elif PipelineCheck.is_check_path(check_path):
@@ -174,7 +174,7 @@ class DataCheck:
     def run_sql_query(
         self,
         query: str,
-        output: Union[str, Path] = "",
+        output: str | Path = "",
         base_path: Path = Path(),
         print_query: bool = False,
         sort_output: bool = False,

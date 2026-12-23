@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Callable, Optional, Union
 
 import pandas as pd
 
@@ -25,9 +25,9 @@ class DataCheckResult:
 
     passed: bool
     """True, if the result is from a passed check, False if the check failed."""
-    source: Union[Path, str]
+    source: Path | str
     """Source of the result."""
-    result: Union[pd.DataFrame, str, list[tuple[str, pd.DataFrame]]] = ""
+    result: pd.DataFrame | str | list[tuple[str, pd.DataFrame]] = ""
     """Additional information for the result.
     If it is a DataFrame or a list with DataFrames,
     the DataFrame contains the non-matching results.
@@ -37,7 +37,7 @@ class DataCheckResult:
     """Content for DataCheckResult.message.
     Must be prepared first with DataCheckResult.prepare_message().
     """
-    exception: Optional[Exception] = None
+    exception: Exception | None = None
     """The exception, if the check has thrown any."""
     source_message: str = ""
     """Additional information for the source."""
@@ -47,10 +47,10 @@ class DataCheckResult:
     """Content for the log message.
     Uses DataCheckResult.message if not explicitly set.
     """
-    full_result: Optional[pd.DataFrame] = None
+    full_result: pd.DataFrame | None = None
     """Optional DataFrame with full result information (pre-diff)"""
 
-    result_type: Optional[ResultType] = None
+    result_type: ResultType | None = None
 
     def __bool__(self):
         return self.passed

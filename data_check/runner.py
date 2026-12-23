@@ -1,5 +1,6 @@
 import multiprocessing as mp
 import threading
+from collections.abc import Callable
 from concurrent.futures import (
     Executor,
     Future,
@@ -7,7 +8,7 @@ from concurrent.futures import (
     ThreadPoolExecutor,
     as_completed,
 )
-from typing import Any, Callable, Optional
+from typing import Any
 
 from .checks.base_check import BaseCheck
 from .output import DataCheckOutput
@@ -30,7 +31,7 @@ class NoPoolExecutor(Executor):
 
 class DataCheckRunner:
     def __init__(
-        self, workers: int, output: Optional[DataCheckOutput] = None, use_process=False
+        self, workers: int, output: DataCheckOutput | None = None, use_process=False
     ) -> None:
         self.workers = workers
         if output is None:
@@ -84,7 +85,7 @@ class DataCheckRunner:
         self,
         executor: Executor,
         result_futures: list[Future[Any]],
-        completed_hook: Optional[Callable[..., None]] = None,
+        completed_hook: Callable[..., None] | None = None,
     ) -> list[Any]:
         results: list[Any] = []
         try:

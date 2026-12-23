@@ -1,8 +1,9 @@
 import datetime
 import locale
 import os
+from collections.abc import Callable
 from pathlib import Path
-from typing import IO, Any, Callable, Optional
+from typing import IO, Any
 
 
 class OutputHandler:
@@ -13,8 +14,8 @@ class OutputHandler:
     def __init__(self, quiet: bool):
         self.quiet = quiet
         self.encoding = locale.getpreferredencoding(False)
-        self.log_path: Optional[Path] = None
-        self.printer: Callable[[Optional[Any]], None] = print
+        self.log_path: Path | None = None
+        self.printer: Callable[[Any | None], None] = print
 
     def write_log(self, msg: str):
         if self.log_path:

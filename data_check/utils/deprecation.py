@@ -1,10 +1,10 @@
 import inspect
 import sys
 import warnings
-from typing import Any, Optional
+from typing import Any
 
 
-def showwarning(message, category, filename, lineno, file=None, line=None):  # noqa: PLR0913
+def showwarning(message, category, filename, lineno, file=None, line=None):  # noqa: PLR0913, PLR0917
     _ = category
     _ = filename
     _ = lineno
@@ -46,8 +46,8 @@ def retrieve_caller() -> str:
 
 def deprecated_method_argument(
     argument: Any,
-    instead_argument: Optional[Any] = None,
-    instead_default_value: Optional[Any] = None,
+    instead_argument: Any | None = None,
+    instead_default_value: Any | None = None,
 ):
     argument_name = retrieve_name(argument)
     use_instead_argument = retrieve_name(instead_argument)
@@ -64,7 +64,7 @@ def deprecated_method_argument(
 
 
 def deprecated_method(
-    deprecated_method_name: Optional[str] = None, instead_method: Optional[str] = None
+    deprecated_method_name: str | None = None, instead_method: str | None = None
 ):
     if not deprecated_method_name:
         deprecated_method_name = retrieve_caller()

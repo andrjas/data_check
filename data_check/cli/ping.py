@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import click
 
@@ -28,19 +27,19 @@ from .common import common_options, get_data_check
     help=f"retry for wait in seconds (default: {DataCheckConfig.wait_retry})",
 )
 @click.pass_context
-def ping(  # noqa: PLR0913
+def ping(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str = "",
     workers: int = DataCheckConfig.parallel_workers,
     use_process: bool = DataCheckConfig.use_process,
-    config: Union[str, Path] = DataCheckConfig.config_path,
+    config: str | Path = DataCheckConfig.config_path,
     verbose: bool = False,
     traceback: bool = False,
     quiet: bool = False,
     wait: bool = False,
     timeout: int = 5,
     retry: int = 1,
-    log: Optional[Union[str, Path]] = None,
+    log: str | Path | None = None,
 ):
     """Tries to connect to the database."""
     dc = get_data_check(

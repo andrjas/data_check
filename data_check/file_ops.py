@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 import pandas as pd
 import yaml
@@ -15,7 +15,7 @@ from .exceptions import DataCheckError
 
 def expand_files(
     files: list[Path],
-    extension: Union[str, list[str]] = ".sql",
+    extension: str | list[str] = ".sql",
     base_path: Path = Path(),
 ) -> list[Path]:
     """
@@ -68,7 +68,7 @@ def get_expect_file(sql_file: Path) -> Path:
 
 def read_csv(
     csv_file: Path,
-    string_columns: Optional[list[str]] = None,
+    string_columns: list[str] | None = None,
 ) -> pd.DataFrame:
     """Reads a CSV file and returns a DataFrame with the data from the file.
 
@@ -104,7 +104,7 @@ def print_csv(df: DataFrame, print_method):
 
 def write_csv(
     df: DataFrame,
-    output: Union[str, Path] = "",
+    output: str | Path = "",
     base_path: Path = Path(),
     sort_output: bool = False,
 ):
@@ -120,7 +120,7 @@ def write_csv(
 def read_yaml(
     yaml_file: Path,
     encoding: str = "UTF-8",
-    template_data: Optional[dict[str, Any]] = None,
+    template_data: dict[str, Any] | None = None,
 ):
     data = yaml_file.read_text(encoding=encoding)
     if template_data:

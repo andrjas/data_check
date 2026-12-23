@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional, Union
 
 import click
 
@@ -27,19 +26,19 @@ from .common import common_options, get_data_check
 )
 @click.argument("query", nargs=1, type=str, required=False)
 @click.pass_context
-def sql(  # noqa: PLR0913
+def sql(  # noqa: PLR0913, PLR0917
     ctx: click.Context,
     connection: str = "",
     workers: int = DataCheckConfig.parallel_workers,
     use_process: bool = DataCheckConfig.use_process,
-    config: Union[str, Path] = DataCheckConfig.config_path,
+    config: str | Path = DataCheckConfig.config_path,
     verbose: bool = False,
     traceback: bool = False,
     quiet: bool = False,
-    log: Optional[Union[str, Path]] = None,
-    output: Union[str, Path] = "",
-    write_check: Union[str, Path] = "",
-    files: Optional[list[Union[str, Path]]] = None,
+    log: str | Path | None = None,
+    output: str | Path = "",
+    write_check: str | Path = "",
+    files: list[str | Path] | None = None,
     query: str = "",
 ):
     """Run SQL statements."""
