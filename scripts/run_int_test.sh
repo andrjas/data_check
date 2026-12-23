@@ -8,6 +8,13 @@
 
 set -e
 
+# Load local integration-test settings, exporting assignments for child processes.
+if [[ -f ".env" ]]; then
+    set -a
+    source ".env"
+    set +a
+fi
+
 db_type=$1
 
 if [[ "$db_type" == "sqlite" ]]; then
