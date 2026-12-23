@@ -114,7 +114,7 @@ class DataCheckSql:
             self.__connection = None
         if self.__engine:
             with suppress(ProgrammingError):
-                self.__engine.dispose(close=False)
+                self.__engine.dispose()
             self.__engine = None
 
     def __del__(self):
@@ -164,7 +164,8 @@ class DataCheckSql:
 
     def _try_connect(self, engine) -> bool:
         try:
-            engine.connect()
+            with engine.connect():
+                pass
             return True
         except Exception as e:
             self.output.print_exception(e)

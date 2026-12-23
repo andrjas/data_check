@@ -15,7 +15,7 @@ def run(command: list[str], workers: int | None = 1) -> Result:
 
     runner = CliRunner()
     workers_cmd = [] if not workers else ["-n", str(workers)]
-    result = runner.invoke(cli, command + workers_cmd)
+    result = runner.invoke(cli, command + workers_cmd + ["--traceback"])
     return result
 
 

@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
 from data_check.sql import DataCheckSql
@@ -15,6 +16,20 @@ def test_run_query(sql: DataCheckSql):
 def test_test_connection(sql: DataCheckSql):
     test = sql.test_connection()
     assert test
+
+
+def test_connection_check_returns_connection_to_pool():
+    sql = DataCheckSql("sqlite://")
+    engine = sql.get_engine()
+    checked_in = []
+    closed = []
+    event.listen(engine, "checkin", lambda *args: checked_in.append(True))
+    event.listen(engine, "close", lambda *args: closed.append(True))
+
+    assert sql.test_connection()
+    assert checked_in == [True]
+    sql.disconnect()
+    assert closed == [True]
 
 
 def test_run_sql_query(sql: DataCheckSql):
