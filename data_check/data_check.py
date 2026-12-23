@@ -168,7 +168,10 @@ class DataCheck:
     def run_sql_files(self, files: list[Path], base_path: Path = Path()):
         parameters = [{"file": f} for f in expand_files(files, base_path=base_path)]
         return all(
-            self.runner.run_any(run_method=self.run_sql_file, parameters=parameters)
+            result is not False
+            for result in self.runner.run_any(
+                run_method=self.run_sql_file, parameters=parameters
+            )
         )
 
     def run_sql_query(

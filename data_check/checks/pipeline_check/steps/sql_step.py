@@ -63,12 +63,13 @@ class SqlStep(Step):
                 check_path=Path(self.write_check),
                 base_path=base_path,
             )
-        return data_check.run_sql_query(
+        result = data_check.run_sql_query(
             query=self.query,
             output=self.output,
             base_path=base_path,
             print_query=self.print_query,
         )
+        return result is not False
 
     def run_files(self, data_check: DataCheck, base_path: Path):
         return data_check.run_sql_files(
