@@ -33,9 +33,7 @@ def create_test_table(table_name: str, schema: str, sql: DataCheckSql):
 
 
 def test_get_pk(sql: DataCheckSql):
-    if sql.dialect == "duckdb":
-        pytest.skip("duckdb-engine doesn't yet support reflection on indices")
-    elif sql.dialect == "databricks":
+    if sql.dialect == "databricks":
         pytest.skip(
             "databricks: Table constraints are only supported in Unity Catalog."
         )
@@ -44,9 +42,7 @@ def test_get_pk(sql: DataCheckSql):
 
 
 def test_get_table(sql: DataCheckSql):
-    if sql.dialect == "duckdb":
-        pytest.skip("duckdb-engine doesn't yet support reflection on indices")
-    elif sql.dialect == "databricks":
+    if sql.dialect == "databricks":
         pytest.skip(
             "databricks: Table constraints are only supported in Unity Catalog."
         )
@@ -57,9 +53,7 @@ def test_get_table(sql: DataCheckSql):
 
 
 def test_upsert(sql: DataCheckSql):
-    if sql.dialect == "duckdb":
-        pytest.skip("duckdb-engine doesn't yet support reflection on indices")
-    elif sql.dialect == "databricks":
+    if sql.dialect == "databricks":
         pytest.skip(
             "databricks: Table constraints are only supported in Unity Catalog."
         )
