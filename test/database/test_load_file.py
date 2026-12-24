@@ -285,6 +285,8 @@ def test_load_file_date_type_huge_date(dc_serial: DataCheck, file_type: str):
     df = dc_serial.sql.run_query(
         f"select id, data, dat from main.test_date_huge_{file_type}"
     )
+    if dc_serial.sql.dialect == "databricks":
+        data["dat"] = data["dat"].dt.tz_localize("Etc/UTC")
     assert_frame_equal(data, df.sort_values(by=("id")).reset_index(drop=True))
 
 

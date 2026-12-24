@@ -156,6 +156,7 @@ def get_data_check(  # noqa: PLR0913, PLR0917
     quiet = get_value(ctx, "quiet")
 
     dc = DataCheck(config=dc_config)
+    ctx.call_on_close(dc.sql.disconnect)
     dc.output.configure_output(
         verbose=verbose,
         traceback=traceback,

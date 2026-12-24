@@ -6,6 +6,7 @@ from sqlalchemy.engine.cursor import CursorResult
 from sqlalchemy.engine.row import Row
 
 from ..date import parse_date_columns
+from ..exceptions import DataCheckError
 
 
 class QueryResult:
@@ -17,8 +18,10 @@ class QueryResult:
         self._date_columns: list[str] = []
 
         if result is not None:
+            self.columns = list(result.keys())
+            if len(set(self.columns)) != len(self.columns):
+                raise DataCheckError("Data columns not unique")
             self.data = cast(list[Row], result.fetchall())
-            self.columns = cast(list[str], result.keys())
 
     @property
     def date_columns(self) -> list[str]:

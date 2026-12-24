@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,7 @@ def _change_test_dir(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.fixture
-def dc() -> DataCheck:
+def dc() -> Iterator[DataCheck]:
     config = DataCheckConfig().load_config().set_connection("test")
     _dc = DataCheck(config)
     _dc.load_template()
@@ -28,11 +29,14 @@ def dc() -> DataCheck:
         print_failed=True,
         print_format="json",
     )
-    return _dc
+    try:
+        yield _dc
+    finally:
+        _dc.sql.disconnect()
 
 
 @pytest.fixture
-def dc_serial() -> DataCheck:
+def dc_serial() -> Iterator[DataCheck]:
     config = DataCheckConfig().load_config().set_connection("test")
     config.parallel_workers = (
         1  # since we do not persist anything in SQLite, we must use a single connection
@@ -45,11 +49,14 @@ def dc_serial() -> DataCheck:
         print_failed=True,
         print_format="json",
     )
-    return _dc
+    try:
+        yield _dc
+    finally:
+        _dc.sql.disconnect()
 
 
 @pytest.fixture
-def dc_wo_template() -> DataCheck:
+def dc_wo_template() -> Iterator[DataCheck]:
     config = DataCheckConfig().load_config().set_connection("test")
     _dc = DataCheck(config)
     _dc.output.configure_output(
@@ -58,11 +65,17 @@ def dc_wo_template() -> DataCheck:
         print_failed=True,
         print_format="json",
     )
-    return _dc
+    try:
+        yield _dc
+    finally:
+        _dc.sql.disconnect()
 
 
 @pytest.fixture
-def sql() -> DataCheckSql:
+def sql() -> Iterator[DataCheckSql]:
     dc_config = DataCheckConfig().load_config().set_connection("test")
     _sql = get_sql(dc_config.connection)
-    return _sql
+    try:
+        yield _sql
+    finally:
+        _sql.disconnect()

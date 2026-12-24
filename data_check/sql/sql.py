@@ -13,7 +13,7 @@ from sqlalchemy.engine.cursor import CursorResult
 from sqlalchemy.engine.reflection import Inspector
 from sqlalchemy.engine.row import Row
 from sqlalchemy.exc import ProgrammingError
-from sqlalchemy.pool import SingletonThreadPool
+from sqlalchemy.pool import NullPool, SingletonThreadPool
 from sqlalchemy.sql import text
 from sqlalchemy.sql.elements import TextClause
 from sqlalchemy.sql.expression import bindparam
@@ -86,13 +86,14 @@ class DataCheckSql:
         )
 
         if self.__engine is None:
+            keep_connection = self.keep_connection()
             _engine = create_engine(
                 path.expandvars(self.connection),
                 **{**self.get_db_params(), **extra_params},
-                poolclass=SingletonThreadPool,
+                poolclass=SingletonThreadPool if keep_connection else NullPool,
             )
             self.post_get_engine_hook(_engine)
-            if self.keep_connection():
+            if keep_connection:
                 self.__engine = _engine
             else:
                 return _engine
@@ -224,9 +225,12 @@ class DataCheckSql:
                 )
             else:
                 result = connection.execute(sq_text.execution_options())
+            try:
+                res: Sequence[Row] = result.fetchall()
+                columns: list[str] = list(result.keys())
+            except Exception:
+                return bool(result)
         try:
-            res: Sequence[Row] = result.fetchall()
-            columns: list[str] = list(result.keys())
             df = pd.DataFrame(data=res, columns=columns)
             if output:
                 write_csv(
