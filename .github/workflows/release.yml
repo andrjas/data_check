@@ -1,0 +1,149 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+permissions: {}
+
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.server_url == 'https://github.com' && github.repository == 'andrjas/data_check' && github.event.created && !github.event.deleted }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate release tag and commit
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version_pattern='^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$'
+          if [[ ! "$RELEASE_TAG" =~ $version_pattern ]]; then
+            echo 'Release tags must use the X.Y.Z format.' >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo 'The release commit must be on main.' >&2
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Run unit tests
+        run: uv run --locked pytest
+
+      - name: Build and verify distributions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          uv build --out-dir dist
+          uvx twine check --strict dist/*
+          wheel="dist/data_check-${RELEASE_TAG}-py3-none-any.whl"
+          test -f "dist/data_check-${RELEASE_TAG}.tar.gz"
+          test -f "$wheel"
+          test "$(uv run --no-project --with "$wheel" data_check --version)" = "data_check, version ${RELEASE_TAG}"
+
+      - name: Build documentation
+        run: uv run --locked --only-group docs mkdocs build --strict
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: |
+            dist/*.tar.gz
+            dist/*.whl
+          if-no-files-found: error
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+          retention-days: 7
+
+  publish:
+    if: ${{ github.server_url == 'https://github.com' && github.repository == 'andrjas/data_check' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distributions
+          path: dist
+
+      - name: Check for existing distributions on PyPI
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          tag = os.environ["RELEASE_TAG"]
+          version = tuple(map(int, tag.split(".")))
+          with urlopen("https://pypi.org/pypi/data-check/json", timeout=15) as response:
+              releases = json.load(response)["releases"]
+          for published, files in releases.items():
+              if files and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", published):
+                  if tuple(map(int, published.split("."))) > version:
+                      raise SystemExit(f"A newer version is already on PyPI: {published}")
+          artifacts = {file.name: file for file in Path("dist").iterdir()}
+          for published_file in releases.get(tag, []):
+              name = published_file["filename"]
+              if name not in artifacts:
+                  raise SystemExit(f"Unexpected file already on PyPI: {name}")
+              with artifacts[name].open("rb") as artifact:
+                  digest = hashlib.file_digest(artifact, "sha256").hexdigest()
+              if digest != published_file["digests"]["sha256"]:
+                  raise SystemExit(f"The file already on PyPI differs from the artifact: {name}")
+          PY
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  deploy:
+    if: ${{ github.server_url == 'https://github.com' && github.repository == 'andrjas/data_check' }}
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@v4
+
+  release:
+    if: ${{ github.server_url == 'https://github.com' && github.repository == 'andrjas/data_check' }}
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          fi
