@@ -116,7 +116,7 @@ Use `data-check[duckdb]` to install data_check with DuckDB support:
 pipx install data-check[duckdb]
 ```
 
-This will install [duckdb-engine](https://github.com/Mause/duckdb_engine).
+This installs DuckDB and the [duckdb-sqlalchemy](https://pypi.org/project/duckdb-sqlalchemy/) dialect.
 
 ### Connection string
 
@@ -126,9 +126,9 @@ duckdb:///path/to/duck.db
 
 Note: This will use a relative path to the database file. Use `duckdb:////full/path/to/duck.db` to specify a full path.
 
-### Limitations
+### Loading data
 
-The [load modes](loading_data.md#load-modes) `replace` and `upsert` will not work with DuckDB since `duckdb-engine` does not support reflection on indices yet.
+DuckDB supports the `replace` and `upsert` [load modes](loading_data.md#load-modes).
 
 
 ## Databricks
