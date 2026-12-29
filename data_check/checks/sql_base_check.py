@@ -41,7 +41,7 @@ class SQLBaseCheck(BaseCheck):
         Merges the results of a SQL query and the expected results.
         Returns the merged DataFrame.
         """
-        SQLBaseCheck.convert_mixed_object_columns(sql_result, expect_result)
+        SQLBaseCheck.convert_mixed_columns(sql_result, expect_result)
         SQLBaseCheck.convert_mixed_tzinfo_columns(sql_result, expect_result)
 
         try:
@@ -62,28 +62,44 @@ class SQLBaseCheck(BaseCheck):
         return df_merged
 
     @staticmethod
-    def convert_mixed_object_columns(df_1: pd.DataFrame, df_2: pd.DataFrame):
-        # If we have object columns, convert them to string
-        # if they contain mixed int/float and string values.
-        object_columns = set(df_1.columns[df_1.dtypes == "object"])
-        object_columns.update(set(df_2.columns[df_2.dtypes == "object"]))
-        for o_col in object_columns:
-            if o_col in df_1.columns and o_col in df_2.columns:
-                df_1_types = {type(el) for el in df_1[o_col].array}
-                df_2_types = {type(el) for el in df_2[o_col].array}
-                both_types = df_1_types.union(df_2_types)
-                is_numeric_or_str = all(
-                    t is str or issubclass(t, (int, float, np.integer, np.floating))
-                    for t in both_types
-                )
-                if len(both_types) > 1 and is_numeric_or_str:
-                    # convert if the columns mix str with a numeric type, or mix
-                    # different numeric types (e.g. a float column compared against
-                    # an object column of Python ints, which would otherwise be
-                    # compared at full precision instead of float precision)
-                    df_1[o_col], df_2[o_col] = SQLBaseCheck.convert_dtypes(
-                        df_1[o_col], df_2[o_col]
-                    )
+    def convert_mixed_columns(df_1: pd.DataFrame, df_2: pd.DataFrame):
+        integer_types = (int, np.integer)
+        float_types = (float, np.floating)
+        numeric_types = (*integer_types, *float_types)
+        for column in df_1.columns.intersection(df_2.columns):
+            left, right = df_1[column], df_2[column]
+            has_object_column = object in (left.dtype, right.dtype)
+            if left.dtype == right.dtype and not has_object_column:
+                continue
+            types = SQLBaseCheck.comparison_types(left) | SQLBaseCheck.comparison_types(
+                right
+            )
+            if all(issubclass(t, numeric_types) for t in types):
+                has_integer = any(issubclass(t, integer_types) for t in types)
+                has_float = any(issubclass(t, float_types) for t in types)
+                if has_integer and has_float:
+                    # Python compares integers and floats without rounding the integers.
+                    df_1[column] = SQLBaseCheck.box_numeric_values(left)
+                    df_2[column] = SQLBaseCheck.box_numeric_values(right)
+            elif has_object_column and len(types) > 1 and all(
+                t is str or issubclass(t, numeric_types) for t in types
+            ):
+                df_1[column], df_2[column] = SQLBaseCheck.convert_dtypes(left, right)
+
+    @staticmethod
+    def comparison_types(column: pd.Series) -> set[type]:
+        if column.dtype == object:
+            return {type(value) for value in column.dropna().array}
+        return {column.dtype.type}
+
+    @staticmethod
+    def box_numeric_values(column: pd.Series) -> pd.Series:
+        if column.dtype != object:
+            return column.astype(object)
+        values = (
+            value.item() if isinstance(value, np.number) else value for value in column
+        )
+        return pd.Series(values, index=column.index, dtype=object)
 
     @staticmethod
     def convert_dtypes(

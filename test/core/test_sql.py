@@ -1,8 +1,27 @@
+import pandas as pd
 import pytest
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
+from data_check.checks.sql_base_check import SQLBaseCheck
 from data_check.sql import DataCheckSql
+
+
+@pytest.mark.parametrize(
+    ("integer_dtype", "integer", "float_base"),
+    [("object", 2**64 + 1, 2**64), ("int64", 2**53 + 1, 2**53)],
+)
+def test_compare_integer_and_float_without_rounding(integer_dtype, integer, float_base):
+    actual = pd.DataFrame({"n": [float(float_base), 16.0]})
+    expected = pd.DataFrame({"n": pd.Series([integer, 16], dtype=integer_dtype)})
+
+    merged = SQLBaseCheck.merge_results(actual, expected)
+
+    assert merged["_merge"].value_counts().to_dict() == {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 1,
+    }
 
 
 def test_run_query(sql: DataCheckSql):
