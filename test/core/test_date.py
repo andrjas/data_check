@@ -103,6 +103,19 @@ def test_mixed_tzinfo_datetime():
     assert mr["_merge"].iloc[0] == "both"
 
 
+@pytest.mark.parametrize(
+    ("expected_time", "matches"),
+    [("2024-01-01T10:00:00+02:00", False), ("2024-01-01T12:00:00+02:00", True)],
+)
+def test_timezone_aware_results_compare_instants(expected_time: str, matches: bool):
+    _, actual = parse_date_columns(pd.DataFrame({"d": ["2024-01-01T10:00:00+00:00"]}))
+    _, expected = parse_date_columns(pd.DataFrame({"d": [expected_time]}))
+
+    merged = SQLBaseCheck.merge_results(actual, expected)
+
+    assert (merged["_merge"] == "both").all() == matches
+
+
 test_dates = [
     ("2023-12-20", "2023-12-21"),
     ("2023-12-20", "9999-12-31"),

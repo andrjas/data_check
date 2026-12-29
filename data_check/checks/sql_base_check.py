@@ -103,16 +103,17 @@ class SQLBaseCheck(BaseCheck):
 
     @staticmethod
     def convert_mixed_tzinfo_columns(df_1: pd.DataFrame, df_2: pd.DataFrame):
-        """Remove timezone information from datetime columns."""
-        datetime_columns = set(
-            df_1.columns[df_1.dtypes.apply(pd.api.types.is_datetime64_any_dtype)]
-        )
-        datetime_columns.update(
-            set(df_2.columns[df_2.dtypes.apply(pd.api.types.is_datetime64_any_dtype)])
-        )
-        for dt_col in datetime_columns:
-            if dt_col in df_1.columns and dt_col in df_2.columns:
-                with suppress(AttributeError):
-                    df_1[dt_col] = df_1[dt_col].dt.tz_localize(None)
-                with suppress(AttributeError):
-                    df_2[dt_col] = df_2[dt_col].dt.tz_localize(None)
+        """Compare local clock times when only one datetime column has a timezone."""
+        for column in df_1.columns.intersection(df_2.columns):
+            left_dtype, right_dtype = df_1[column].dtype, df_2[column].dtype
+            if not (
+                pd.api.types.is_datetime64_any_dtype(left_dtype)
+                and pd.api.types.is_datetime64_any_dtype(right_dtype)
+            ):
+                continue
+            left_aware = isinstance(left_dtype, pd.DatetimeTZDtype)
+            right_aware = isinstance(right_dtype, pd.DatetimeTZDtype)
+            if left_aware and not right_aware:
+                df_1[column] = df_1[column].dt.tz_localize(None)
+            elif right_aware and not left_aware:
+                df_2[column] = df_2[column].dt.tz_localize(None)
